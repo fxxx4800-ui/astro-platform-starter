@@ -1,19 +1,438 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Markdown from '../components/Markdown.astro';
-
-const explainer = `
-An Astro website can go way beyond static pages - on the right platform.
-
-Netlify supports not only [Streaming SSR](https://docs.astro.build/en/guides/server-side-rendering/#html-streaming) and fast [Edge Middleware](https://docs.astro.build/en/guides/middleware/), but also [on-demand revalidation](https://www.netlify.com/blog/cache-tags-and-purge-api-on-netlify/) and [stale-while-revalidate](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/). 
-Any page or data can be rebuilt only when needed, without site visitors ever getting a performance hit.
-`;
+import '../styles/globals.css';
+import '@fontsource-variable/inter/wght.css';
 ---
 
-<Layout title="Welcome to Astro.">
-    <h1 class="mb-10">Netlify Platform Starter for Astro</h1>
-    <Markdown content={explainer} class="mb-10 text-lg" />
-    <p>
-        <a href="https://docs.netlify.com/frameworks/astro/" class="btn btn-lg sm:min-w-64">Read the Docs</a>
-    </p>
-</Layout>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Visual & AI Designer</title>
+    
+    <style>
+        body { background-color: #0a0a0b; color: #ffffff; overflow-x: hidden; }
+        .clip-text { clip-path: inset(0 0 100% 0); }
+        .img-reveal { clip-path: inset(0 0 100% 0); }
+        
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0b; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c8ff00; }
+
+        /* 网格背景 */
+        .grid-bg {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        @keyframes scrollDown {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(200%); }
+        }
+    </style>
+</head>
+<body class="antialiased bg-dark text-white font-sans">
+
+    <!-- Opening Overlay 遮罩层 -->
+    <div id="overlay" class="fixed inset-0 z-50 flex pointer-events-none">
+        <div id="overlay-left" class="w-1/2 h-full bg-accent origin-right"></div>
+        <div id="overlay-right" class="w-1/2 h-full bg-accent origin-left"></div>
+        <div class="absolute inset-0 flex items-center justify-center z-50">
+            <h1 id="overlay-text" class="text-dark text-6xl md:text-8xl font-bold tracking-tighter opacity-0">LOADING</h1>
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-40 px-8 py-6 flex justify-between items-center mix-blend-difference text-white opacity-0 -translate-y-full">
+        <div class="text-2xl font-bold tracking-tighter">DESIGNER.</div>
+        <div class="hidden md:flex gap-8 text-sm font-medium tracking-wide">
+            <a href="#about" class="hover:text-accent transition-colors duration-300 no-underline">ABOUT</a>
+            <a href="#projects" class="hover:text-accent transition-colors duration-300 no-underline">WORKS</a>
+            <a href="#strengths" class="hover:text-accent transition-colors duration-300 no-underline">SKILLS</a>
+            <a href="#contact" class="hover:text-accent transition-colors duration-300 no-underline">CONTACT</a>
+            <a href="/demo" class="hover:text-accent transition-colors duration-300 no-underline font-semibold">DEMOS</a>
+        </div>
+        <a href="#contact" class="border border-white/30 px-6 py-2 rounded-full text-sm hover:bg-accent hover:text-dark hover:border-accent transition-all duration-500 no-underline">Let's Talk</a>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section class="relative h-screen w-full flex items-center justify-center grid-bg overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-dark/50 to-dark pointer-events-none"></div>
+        
+        <div class="relative z-10 text-center px-4 max-w-[1700px] w-full mx-auto">
+            <div class="overflow-hidden mb-2">
+                <p id="hero-subtitle" class="text-accent text-sm md:text-base tracking-[0.3em] uppercase translate-y-full">Visual & AI Designer</p>
+            </div>
+            
+            <div class="overflow-hidden">
+                <h1 id="hero-title-1" class="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter leading-none clip-text">CREATIVE</h1>
+            </div>
+            <div class="overflow-hidden">
+                <h1 id="hero-title-2" class="text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter leading-none text-gray-light clip-text">DIRECTORY</h1>
+            </div>
+
+            <div id="hero-cta" class="mt-12 opacity-0 translate-y-10">
+                <a href="#projects" class="group relative inline-flex items-center gap-3 text-lg font-medium no-underline">
+                    <span class="w-12 h-[1px] bg-white group-hover:w-20 group-hover:bg-accent transition-all duration-500"></span>
+                    <span class="group-hover:text-accent transition-colors duration-300">View Selected Works</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 滚动指示器 -->
+        <div id="scroll-indicator" class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-0">
+            <span class="text-[10px] tracking-widest text-gray-light uppercase">Scroll</span>
+            <div class="w-[1px] h-12 bg-gray/30 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1/2 bg-accent animate-[scrollDown_2s_ease-in-out_infinite]"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. About Section -->
+    <section id="about" class="relative py-32 px-8 max-w-[1700px] mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+            <!-- 左侧：头像与介绍 -->
+            <div class="lg:col-span-5">
+                <div class="overflow-hidden rounded-lg mb-8 img-reveal-container">
+                    <img id="about-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop" 
+                         alt="Designer Portrait" 
+                         class="w-full h-[500px] object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-110 parallax-img">
+                </div>
+                <div class="space-y-6">
+                    <h2 class="section-title text-5xl md:text-7xl font-bold tracking-tighter text-gray-light translate-y-[150px] skew-y-3">ABOUT<br><span class="text-white">ME</span></h2>
+                    <p class="text-gray-light text-lg leading-relaxed max-w-md">
+                        专注于视觉传达与 AI 驱动的品牌设计。致力于通过克制的设计语言与前沿技术，为品牌构建具有科技感与高级感的视觉识别系统。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 右侧：数据与联系 -->
+            <div class="lg:col-span-7 lg:pt-32">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+                    <div class="stat-card bg-gray p-8 rounded-xl border border-white/5 opacity-0 translate-y-20">
+                        <div class="text-5xl font-bold text-accent mb-2 counter" data-target="50">0</div>
+                        <div class="text-sm text-gray-light uppercase tracking-widest">Projects Completed</div>
+                    </div>
+                    <div class="stat-card bg-gray p-8 rounded-xl border border-white/5 opacity-0 translate-y-20">
+                        <div class="text-5xl font-bold text-accent mb-2 counter" data-target="8">0</div>
+                        <div class="text-sm text-gray-light uppercase tracking-widest">Years Experience</div>
+                    </div>
+                    <div class="stat-card bg-gray p-8 rounded-xl border border-white/5 opacity-0 translate-y-20 md:col-span-2">
+                        <div class="text-2xl font-bold text-white mb-2">Based in Guangzhou</div>
+                        <div class="text-sm text-gray-light">Available for freelance & full-time opportunities.</div>
+                    </div>
+                </div>
+
+                <div class="contact-card bg-accent text-dark p-10 rounded-xl opacity-0 translate-y-20">
+                    <h3 class="text-2xl font-bold mb-4">Let's create something extraordinary.</h3>
+                    <a href="mailto:hello@designer.com" class="text-xl font-medium underline decoration-2 underline-offset-4 hover:opacity-70 transition-opacity text-dark">hello@designer.com</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Projects Section -->
+    <section id="projects" class="relative py-32 px-8 bg-darker">
+        <div class="max-w-[1700px] mx-auto">
+            <div class="flex justify-between items-end mb-20">
+                <h2 class="section-title text-6xl md:text-8xl font-bold tracking-tighter text-gray-light translate-y-[150px] skew-y-3">SELECTED<br><span class="text-white">WORKS</span></h2>
+                <div class="hidden md:flex gap-4">
+                    <button class="px-6 py-2 rounded-full border border-accent text-accent text-sm cursor-pointer bg-transparent">ALL</button>
+                    <button class="px-6 py-2 rounded-full border border-white/20 text-gray-light text-sm hover:border-white hover:text-white transition-colors cursor-pointer bg-transparent">BRANDING</button>
+                    <button class="px-6 py-2 rounded-full border border-white/20 text-gray-light text-sm hover:border-white hover:text-white transition-colors cursor-pointer bg-transparent">AI ART</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Project 1 -->
+                <div class="project-card group relative overflow-hidden rounded-lg cursor-pointer opacity-0 translate-y-20">
+                    <div class="aspect-[4/3] overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=1200&auto=format&fit=crop" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 parallax-img" alt="Project 1">
+                    </div>
+                    <div class="absolute inset-0 bg-dark/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8">
+                        <span class="text-accent text-sm tracking-widest mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-100">BRAND VI</span>
+                        <h3 class="text-3xl font-bold translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-150">AOGOB Outdoor</h3>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="project-card group relative overflow-hidden rounded-lg cursor-pointer opacity-0 translate-y-20 md:mt-20">
+                    <div class="aspect-[4/3] overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 parallax-img" alt="Project 2">
+                    </div>
+                    <div class="absolute inset-0 bg-dark/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8">
+                        <span class="text-accent text-sm tracking-widest mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-100">AI GENERATIVE</span>
+                        <h3 class="text-3xl font-bold translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-150">Neon Genesis</h3>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="project-card group relative overflow-hidden rounded-lg cursor-pointer opacity-0 translate-y-20">
+                    <div class="aspect-[4/3] overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?q=80&w=1200&auto=format&fit=crop" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 parallax-img" alt="Project 3">
+                    </div>
+                    <div class="absolute inset-0 bg-dark/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8">
+                        <span class="text-accent text-sm tracking-widest mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-100">PACKAGING</span>
+                        <h3 class="text-3xl font-bold translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-150">Minimalist Coffee</h3>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="project-card group relative overflow-hidden rounded-lg cursor-pointer opacity-0 translate-y-20 md:mt-20">
+                    <div class="aspect-[4/3] overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1200&auto=format&fit=crop" 
+                             class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 parallax-img" alt="Project 4">
+                    </div>
+                    <div class="absolute inset-0 bg-dark/80 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-8">
+                        <span class="text-accent text-sm tracking-widest mb-2 translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-100">WEB DESIGN</span>
+                        <h3 class="text-3xl font-bold translate-y-4 group-hover:translate-y-0 transition-transform duration-500 delay-150">Tech Dashboard</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Strengths Section -->
+    <section id="strengths" class="relative py-32 px-8 max-w-[1700px] mx-auto">
+        <h2 class="section-title text-6xl md:text-8xl font-bold tracking-tighter text-gray-light translate-y-[150px] skew-y-3 mb-20 text-center">CORE<br><span class="text-white">STRENGTHS</span></h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="strength-card bg-gray border border-white/5 p-10 rounded-2xl hover:border-accent/50 transition-colors duration-500 opacity-0 translate-y-20 group">
+                <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-accent group-hover:text-dark transition-all duration-500 text-accent">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-white">Brand Identity</h3>
+                <p class="text-gray-light text-sm leading-relaxed">从 0 到 1 构建品牌视觉识别系统，包含 Logo、色彩规范、字体系统及全套 VI 延展应用。</p>
+            </div>
+
+            <div class="strength-card bg-gray border border-white/5 p-10 rounded-2xl hover:border-accent/50 transition-colors duration-500 opacity-0 translate-y-20 group">
+                <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-accent group-hover:text-dark transition-all duration-500 text-accent">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-white">AI-Driven Design</h3>
+                <p class="text-gray-light text-sm leading-relaxed">熟练运用 Midjourney, Stable Diffusion 等 AI 工具，结合传统设计流程，大幅提升创意产出效率与视觉张力。</p>
+            </div>
+
+            <div class="strength-card bg-gray border border-white/5 p-10 rounded-2xl hover:border-accent/50 transition-colors duration-500 opacity-0 translate-y-20 group">
+                <div class="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-accent group-hover:text-dark transition-all duration-500 text-accent">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                </div>
+                <h3 class="text-xl font-bold mb-3 text-white">Visual & UI/UX</h3>
+                <p class="text-gray-light text-sm leading-relaxed">精通 Figma 与 After Effects，擅长打造具有高级感、微交互丰富的数字产品界面与动态视觉呈现。</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Footer Section -->
+    <section id="contact" class="relative min-h-screen flex flex-col justify-between px-8 py-20 bg-accent text-dark">
+        <div class="max-w-[1700px] mx-auto w-full flex-grow flex flex-col justify-center">
+            <p class="footer-text text-lg md:text-xl font-medium mb-4 opacity-0 translate-y-10">Got a project in mind?</p>
+            <h2 class="footer-title text-6xl md:text-8xl lg:text-9xl font-bold tracking-tighter leading-none opacity-0 translate-y-[200px] skew-y-3">
+                LET'S WORK<br>TOGETHER
+            </h2>
+            <a href="mailto:hello@designer.com" class="footer-email inline-block mt-8 text-2xl md:text-4xl font-bold border-b-2 border-dark pb-2 hover:opacity-60 transition-opacity w-max opacity-0 translate-y-10 text-dark no-underline">
+                hello@designer.com
+            </a>
+        </div>
+
+        <div class="max-w-[1700px] mx-auto w-full flex flex-col md:flex-row justify-between items-end mt-20 pt-10 border-t border-dark/20">
+            <div class="footer-bottom flex gap-6 mb-4 md:mb-0 opacity-0">
+                <a href="/demo" class="hover:underline text-dark font-semibold no-underline">Netlify Demos</a>
+                <a href="#" class="hover:underline text-dark no-underline">Behance</a>
+                <a href="#" class="hover:underline text-dark no-underline">Dribbble</a>
+                <a href="#" class="hover:underline text-dark no-underline">Zcool</a>
+                <a href="#" class="hover:underline text-dark no-underline">Instagram</a>
+            </div>
+            <div class="footer-bottom text-sm font-medium opacity-0 text-dark">
+                © 2024 Designer Portfolio. All Rights Reserved.
+            </div>
+        </div>
+    </section>
+
+    <!-- GSAP & ScrollTrigger -->
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- GSAP Animations Script -->
+    <script is:inline>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // 1. Opening Animation (首屏揭开动画)
+        const tl = gsap.timeline();
+
+        // 遮罩层文字闪现
+        tl.to("#overlay-text", { opacity: 1, duration: 0.5, ease: "power2.out" })
+          .to("#overlay-text", { opacity: 0, duration: 0.3, delay: 0.5 })
+          // 遮罩向两侧拉开 (高级感：使用 scaleX 和 transform-origin)
+          .to("#overlay-left", { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, "-=0.2")
+          .to("#overlay-right", { scaleX: 0, duration: 1.2, ease: "expo.inOut" }, "<")
+          // 导航栏滑入
+          .to("#navbar", { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, "-=0.8")
+          // 标题压缩后展开进场 (clip-path + scaleY 模拟)
+          .to("#hero-subtitle", { y: 0, duration: 1, ease: "power3.out" }, "-=0.6")
+          .to("#hero-title-1", { clipPath: "inset(0 0 0% 0)", duration: 1.4, ease: "expo.out" }, "-=0.8")
+          .to("#hero-title-2", { clipPath: "inset(0 0 0% 0)", duration: 1.4, ease: "expo.out" }, "-=1.2")
+          // CTA 和 滚动指示器
+          .to("#hero-cta", { opacity: 1, y: 0, duration: 1, ease: "power3.out" }, "-=0.8")
+          .to("#scroll-indicator", { opacity: 1, duration: 1 }, "-=0.5")
+          // 移除遮罩层 DOM 避免阻挡点击
+          .set("#overlay", { display: "none" });
+
+
+        // 2. Scroll Animations (滚动触发动画)
+        
+        // 通用：Section Title 进场 (大幅位移 + 轻微倾斜 + 丝滑缓动)
+        gsap.utils.toArray(".section-title").forEach(title => {
+            gsap.to(title, {
+                scrollTrigger: {
+                    trigger: title,
+                    start: "top 85%",
+                    toggleActions: "play none none reverse"
+                },
+                y: 0,
+                skewY: 0,
+                duration: 1.4,
+                ease: "expo.out"
+            });
+        });
+
+        // About: 图片揭示 (Image Reveal)
+        gsap.to("#about-img", {
+            scrollTrigger: {
+                trigger: "#about-img",
+                start: "top 80%",
+            },
+            scale: 1,
+            duration: 1.5,
+            ease: "power3.out"
+        });
+        gsap.to(".img-reveal-container", {
+            scrollTrigger: {
+                trigger: ".img-reveal-container",
+                start: "top 80%",
+            },
+            clipPath: "inset(0 0 0% 0)",
+            duration: 1.4,
+            ease: "expo.out"
+        });
+
+        // About: 数据卡片 Stagger 出现
+        gsap.to(".stat-card", {
+            scrollTrigger: {
+                trigger: ".stat-card",
+                start: "top 85%",
+            },
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            stagger: 0.15,
+            ease: "power3.out"
+        });
+
+        // About: 联系卡片
+        gsap.to(".contact-card", {
+            scrollTrigger: {
+                trigger: ".contact-card",
+                start: "top 85%",
+            },
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            delay: 0.3,
+            ease: "power3.out"
+        });
+
+        // Projects: 卡片 Stagger 出现 + 内部图片轻微视差
+        gsap.utils.toArray(".project-card").forEach((card, i) => {
+            gsap.to(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: "top 85%",
+                },
+                opacity: 1,
+                y: 0,
+                duration: 1.2,
+                delay: i % 2 === 0 ? 0 : 0.2, // 交错延迟
+                ease: "power3.out"
+            });
+            
+            // 图片视差效果 (Parallax)
+            const img = card.querySelector(".parallax-img");
+            if (img) {
+                gsap.to(img, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: "top bottom",
+                        end: "bottom top",
+                        scrub: 1 // 丝滑绑定滚动
+                    },
+                    y: -30, // 向上轻微移动
+                    ease: "none"
+                });
+            }
+        });
+
+        // Strengths: 卡片 Stagger
+        gsap.to(".strength-card", {
+            scrollTrigger: {
+                trigger: "#strengths",
+                start: "top 75%",
+            },
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            stagger: 0.15,
+            ease: "power3.out"
+        });
+
+        // Footer: 收尾页夸张进场
+        gsap.to(".footer-title", {
+            scrollTrigger: {
+                trigger: "#contact",
+                start: "top 70%",
+            },
+            y: 0,
+            skewY: 0,
+            duration: 1.6,
+            ease: "expo.out"
+        });
+        
+        gsap.to(".footer-text", {
+            scrollTrigger: { trigger: "#contact", start: "top 70%" },
+            opacity: 1, y: 0, duration: 1, delay: 0.2, ease: "power3.out"
+        });
+        gsap.to(".footer-email", {
+            scrollTrigger: { trigger: "#contact", start: "top 70%" },
+            opacity: 1, y: 0, duration: 1, delay: 0.4, ease: "power3.out"
+        });
+        gsap.to(".footer-bottom", {
+            scrollTrigger: { trigger: "#contact", start: "top 70%" },
+            opacity: 1, duration: 1, delay: 0.6, stagger: 0.1, ease: "power3.out"
+        });
+
+        // 数字滚动动画 (Counter)
+        gsap.utils.toArray(".counter").forEach(counter => {
+            const target = parseInt(counter.getAttribute("data-target"));
+            gsap.to(counter, {
+                scrollTrigger: {
+                    trigger: counter,
+                    start: "top 85%",
+                },
+                innerText: target,
+                duration: 2,
+                snap: { innerText: 1 },
+                ease: "power2.out",
+                onUpdate: function() {
+                    counter.innerText = Math.ceil(this.targets()[0].innerText) + "+";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

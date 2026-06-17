@@ -11,6 +11,12 @@
             color-mix(in oklab, var(--color-gray-950) 100%, transparent)
         ),
         url('/images/noise.png');
+
+    --color-dark: #0a0a0b;
+    --color-darker: #050505;
+    --color-accent: #c8ff00;
+    --color-gray: #1a1a1c;
+    --color-gray-light: #888888;
 }
 
 @layer base {
